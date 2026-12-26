@@ -1,0 +1,97 @@
+{
+  "id": 26,
+  "arc": 5,
+  "title": "Bonus Dossier: The Salt That Drinks",
+  "subtitle": "Hydrates and the mass that hides as water",
+  "crisis": "The pharmacy's copper sulfate doses keep coming out weak. The blue crystals are a hydrate, and nobody has been counting the water.",
+  "invention": { "name": "Drying Oven & Hydrate Ledger", "icon": "💧", "desc": "An oven and a balance that turn blue crystals into an honest dose." },
+  "prerequisites": [3],
+  "elementBadges": ["Cu"],
+  "sections": ["Hydrates", "Mass percent of water"],
+  "equations": [
+    { "eq": "%H₂O = x·M(H₂O) / M(hydrate) × 100", "name": "Water content", "note": "x is the number of waters per formula unit." },
+    { "eq": "x = n(H₂O) / n(anhydrous salt)", "name": "Hydration number", "note": "Found by heating to constant mass." },
+    { "eq": "M(CuSO₄·5H₂O) = 249.69 g/mol", "name": "Blue vitriol", "note": "159.61 + 5 × 18.02." }
+  ],
+  "vocab": [{ "term": "Anhydrous", "def": "With the water of crystallisation removed." }],
+  "traps": [
+    "Weigh the anhydrous salt, not the hydrate, when the dose is quoted as CuSO₄.",
+    "Heat to CONSTANT mass, otherwise water remains.",
+    "The dot in CuSO₄·5H₂O means addition of molar masses, not multiplication."
+  ],
+  "coldOpen": [
+    { "s": "tala", "t": "Every batch is weak by a third. I weigh exactly what the recipe says.", "e": "grim" },
+    { "s": "bram", "t": "WAIT, WHY would a dry crystal have water in it?", "e": "shock" },
+    { "s": "kira", "t": "Because the water is built into the lattice. It is dry to the touch and still 36 percent water.", "e": "hype" },
+    { "s": "narrator", "t": "OBJECTIVE: find the hidden water." }
+  ],
+  "discovery": {
+    "intro": [{ "s": "kira", "t": "Watch water molecules surround each ion. Some of them stay when the crystal forms." }],
+    "sims": [{ "id": "precip", "title": "Hydration Shells", "why": "See water cling to dissolved ions." }],
+    "objectives": [
+      { "id": "precip.dissolve", "text": "Watch ions become hydrated.", "sim": "precip" },
+      { "id": "precip.solid", "text": "Grow a solid lattice.", "sim": "precip" }
+    ]
+  },
+  "crafting": {
+    "intro": [{ "s": "tala", "t": "Put the drying procedure in order." }],
+    "puzzle": {
+      "kind": "sequence",
+      "brief": "Order the hydrate analysis.",
+      "steps": ["Weigh the empty crucible.", "Add crystals and weigh again.", "Heat, cool and weigh until the mass stops changing.", "Subtract to find the water lost."],
+      "shuffled": ["Heat, cool and weigh until the mass stops changing.", "Weigh the empty crucible.", "Subtract to find the water lost.", "Add crystals and weigh again."],
+      "trap": "A crucible weighed warm reads wrong."
+    }
+  },
+  "arena": {
+    "intro": [{ "s": "kira", "t": "Count the water." }],
+    "problems": [
+      {
+        "id": "c26-p1",
+        "title": "Water lost on heating",
+        "skill": "hydrates",
+        "vars": { "m": { "min": 2, "max": 9 } },
+        "prompt": "You heat {m} g of CuSO₄·5H₂O to constant mass. How many grams of water are driven off?",
+        "givens": "M(CuSO₄·5H₂O) = 249.69 g/mol · M(H₂O) = 18.02 g/mol",
+        "answer": "m / 249.69 * 5 * 18.02",
+        "unit": "g",
+        "hints": [
+          "Only the water leaves; the salt stays in the crucible.",
+          "Moles of hydrate = mass / 249.69, and each mole holds five moles of water.",
+          "n(hydrate) = {=m/249.69:4} mol. Multiply by 5 and then by 18.02."
+        ],
+        "steps": ["n = {m} / 249.69 = {=m/249.69:4} mol", "m(water) = 5 × n × 18.02 = {=m/249.69*5*18.02} g"],
+        "trap": "Forgetting the factor of five gives one fifth of the water."
+      }
+    ]
+  },
+  "boss": {
+    "title": "BOSS: The Weak Batch",
+    "mystery": "Correct the pharmacy's recipe.",
+    "intro": [{ "s": "vex", "t": "Water in a dry salt? Superstition.", "e": "smug" }],
+    "stages": [
+      {
+        "kind": "problem",
+        "label": "Stage 1 · the corrected weighing",
+        "problem": {
+          "id": "c26-b1",
+          "title": "Corrected dose",
+          "skill": "hydrates",
+          "prompt": "The recipe needs 10.0 g of anhydrous CuSO₄. What mass of the pentahydrate must be weighed out?",
+          "givens": "M(CuSO₄) = 159.61 · M(CuSO₄·5H₂O) = 249.69 g/mol",
+          "answer": "10 * 249.69 / 159.61",
+          "unit": "g",
+          "hints": [
+            "The hydrate is heavier per mole, so you need more of it.",
+            "Scale by the ratio of molar masses.",
+            "Ratio = {=249.69/159.61:4}. Multiply it by 10.0 g."
+          ],
+          "steps": ["mass = 10.0 × 249.69 / 159.61 = {=10*249.69/159.61} g"],
+          "trap": "Dividing instead of multiplying gives less than 10 g, which cannot be right."
+        }
+      }
+    ],
+    "outro": [{ "s": "tala", "t": "Full strength. Every batch.", "e": "calm" }],
+    "reward": "Drying Oven & Hydrate Ledger"
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="1024" height="1024">
+  <!-- adaptive-icon foreground: all artwork sits inside the central 66dp safe circle -->
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="54,24 80,39 80,69 54,84 28,69 28,39" stroke="#37cdf2" stroke-width="3.6"/>
+    <circle cx="54" cy="54" r="19.5" stroke="#b6f24c" stroke-width="2" stroke-dasharray="3.5 4"/>
+    <path d="M42 43 L54 68 L66 43" stroke="#f7efe0" stroke-width="7"/>
+  </g>
+  <circle cx="54" cy="24" r="5" fill="#8ce8ff"/>
+  <circle cx="80" cy="39" r="5" fill="#ff6b5a"/>
+  <circle cx="80" cy="69" r="5" fill="#ffcf5c"/>
+  <circle cx="54" cy="84" r="5" fill="#8ce8ff"/>
+  <circle cx="28" cy="69" r="5" fill="#7dff8a"/>
+  <circle cx="28" cy="39" r="5" fill="#4d8dff"/>
+</svg>

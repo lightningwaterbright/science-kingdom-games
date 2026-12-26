@@ -1,0 +1,15 @@
+{
+  "name": "science-kingdom-games",
+  "private": true,
+  "scripts": {
+    "setup": "npm --prefix apps/valence ci && npm --prefix apps/materials ci",
+    "dev:valence": "npm --prefix apps/valence run dev",
+    "dev:materials": "npm --prefix apps/materials run dev",
+    "build:valence": "npm --prefix apps/valence run build",
+    "build:materials": "npm --prefix apps/materials run build",
+    "build": "npm run build:valence && npm run build:materials",
+    "typecheck:valence": "npm --prefix apps/valence run typecheck",
+    "typecheck:materials": "npm --prefix apps/materials run typecheck",
+    "typecheck": "npm run typecheck:valence && npm run typecheck:materials"
+  }
+}
