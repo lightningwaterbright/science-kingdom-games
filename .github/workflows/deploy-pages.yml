@@ -48,6 +48,22 @@ jobs:
           cp -R apps/kingdom/dist/. dist/kingdom/
           cp docs/index.html dist/index.html
 
+      # If the repository is still on the legacy "deploy from a branch" source, the
+      # artifact below is never what gets served (the branch root wins, and the games
+      # live at /kingdom/ and /materials/ in the artifact only). Flip the source to
+      # GitHub Actions before deploying so the built site is authoritative.
+      - name: Ensure Pages is served from this workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "current pages config:"
+          gh api "repos/${GITHUB_REPOSITORY}/pages" || true
+          if gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow; then
+            echo "Pages switched to GitHub Actions builds."
+          else
+            echo "::warning::Could not switch Pages source (requires admin); the deployed artifact may be ignored."
+          fi
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
