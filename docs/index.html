@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#020617" />
+    <meta name="theme-color" content="#000000" />
     <title>Science Kingdom Games</title>
     <style>
       :root {
@@ -16,58 +16,124 @@
       body {
         min-height: 100vh;
         margin: 0;
-        display: grid;
-        place-items: center;
+        padding: 3rem 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
         background:
-          radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.12), transparent 30rem),
-          radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.10), transparent 28rem),
+          radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.12), transparent 30rem),
+          radial-gradient(circle at 82% 84%, rgba(168, 85, 247, 0.10), transparent 28rem),
           #020617;
       }
-      main {
-        width: min(680px, calc(100% - 2rem));
-        padding: 3.5rem 2rem;
-        text-align: center;
-        border: 1px solid rgba(148, 163, 184, 0.18);
-        border-radius: 24px;
-        background: rgba(15, 23, 42, 0.72);
-        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
-        backdrop-filter: blur(16px);
-      }
+      header { text-align: center; max-width: 680px; }
       .mark {
-        width: 56px;
-        height: 56px;
-        margin: 0 auto 1.25rem;
-        display: grid;
-        place-items: center;
-        border-radius: 16px;
+        width: 56px; height: 56px; margin: 0 auto 1.25rem;
+        display: grid; place-items: center; border-radius: 16px;
         background: linear-gradient(135deg, #22d3ee, #6366f1);
-        color: #020617;
-        font-size: 1.8rem;
-        font-weight: 900;
+        color: #020617; font-size: 1.8rem; font-weight: 900;
       }
-      h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.5rem); letter-spacing: -0.04em; }
-      p { max-width: 520px; margin: 1rem auto 2rem; color: #94a3b8; line-height: 1.7; }
-      a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 52px;
-        padding: 0 1.25rem;
-        border-radius: 12px;
-        background: #22d3ee;
-        color: #082f49;
-        font-weight: 800;
+      h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.25rem); letter-spacing: -0.04em; }
+      header p { color: #94a3b8; line-height: 1.7; margin: 1rem auto 0; }
+      .grid {
+        width: min(1040px, 100%);
+        display: grid;
+        gap: 1.25rem;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      }
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1.75rem;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 20px;
+        background: rgba(15, 23, 42, 0.72);
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
         text-decoration: none;
+        color: inherit;
+        transition: transform 160ms ease, border-color 160ms ease;
       }
-      a:hover { background: #67e8f9; }
+      .card:hover { transform: translateY(-3px); border-color: rgba(34, 211, 238, 0.55); }
+      .tag {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.68rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #22d3ee;
+      }
+      .card h2 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+      .card p { margin: 0; color: #94a3b8; line-height: 1.6; font-size: 0.95rem; }
+      .card ul { margin: 0.25rem 0 0; padding-left: 1.1rem; color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; }
+      .cta {
+        margin-top: auto;
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        font-weight: 700; color: #22d3ee;
+      }
+      .card.feature { border-color: rgba(34, 211, 238, 0.4); background: rgba(8, 47, 73, 0.45); }
+      .card.feature::after {
+        content: "NEW";
+        position: absolute; top: 1.1rem; right: 1.1rem;
+        font-family: ui-monospace, monospace; font-size: 0.6rem; letter-spacing: 0.2em;
+        padding: 0.25rem 0.5rem; border-radius: 6px;
+        background: #22d3ee; color: #05202b;
+      }
+      footer { color: #64748b; font-size: 0.8rem; text-align: center; max-width: 640px; line-height: 1.7; }
+      code { font-family: ui-monospace, monospace; color: #cbd5e1; }
     </style>
   </head>
   <body>
-    <main>
+    <header>
       <div class="mark" aria-hidden="true">SK</div>
       <h1>Science Kingdom</h1>
-      <p>Explore interactive science missions and build your knowledge through materials science challenges.</p>
-      <a href="./materials/">Launch Materials Science</a>
+      <p>Interactive science games that teach chemistry and materials science by making you use them.</p>
+    </header>
+
+    <main class="grid">
+      <a class="card feature" href="./kingdom/">
+        <span class="tag">Undertale-style RPG</span>
+        <h2>Chronos — A Tale of Two Phases</h2>
+        <p>
+          The fusion game: a frozen world where every misunderstanding is a monster. Dodge, diagnose, and decide whether to
+          <strong>MEND</strong> it by force or <strong>SPARE</strong> it by understanding.
+        </p>
+        <ul>
+          <li>Two curricula in one dungeon: chemistry and materials science</li>
+          <li>Bullet-hell turns, ACT commands, three endings</li>
+          <li>55 questions, 30 formulas, a periodic table and a bestiary</li>
+        </ul>
+        <span class="cta">▶ Play Chronos</span>
+      </a>
+
+      <a class="card" href="./materials/">
+        <span class="tag">Materials science · station sim</span>
+        <h2>De Materiaalmeester: Protocol Chronos</h2>
+        <p>
+          Seven sectors of the orbital station to repair with stress, strain, crystal structures, failure analysis and
+          corrosion — exams, an interactive lab, a formularium and badges.
+        </p>
+        <span class="cta">▶ Launch Materials Science</span>
+      </a>
+
+      <div class="card">
+        <span class="tag">Chemistry · chapter adventure</span>
+        <h2>Project Valence</h2>
+        <p>
+          The 25-chapter chemistry campaign (Next.js, optional PostgreSQL cloud saves, Android build). Run it locally from the
+          repository:
+        </p>
+        <ul>
+          <li><code>npm run setup</code></li>
+          <li><code>npm run dev:valence</code></li>
+        </ul>
+        <span class="cta">⌨ needs a local server</span>
+      </div>
     </main>
+
+    <footer>
+      Chronos fuses both games into one story: the surface chemistry kingdom below, the materials station above, and the
+      space-elevator cable that failed between them.
+    </footer>
   </body>
 </html>

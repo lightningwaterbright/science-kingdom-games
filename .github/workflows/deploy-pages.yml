@@ -26,18 +26,26 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: apps/materials/package-lock.json
+          cache-dependency-path: |
+            apps/materials/package-lock.json
+            apps/kingdom/package-lock.json
 
       - name: Install dependencies
-        run: npm --prefix apps/materials ci
+        run: |
+          npm --prefix apps/materials ci
+          npm --prefix apps/kingdom ci
 
       - name: Build Materials Science
         run: npm --prefix apps/materials run build
 
+      - name: Build Chronos (Undertale-style fusion game)
+        run: npm --prefix apps/kingdom run build
+
       - name: Assemble site
         run: |
-          mkdir -p dist/materials
+          mkdir -p dist/materials dist/kingdom
           cp -R apps/materials/dist/. dist/materials/
+          cp -R apps/kingdom/dist/. dist/kingdom/
           cp docs/index.html dist/index.html
 
       - name: Setup Pages
