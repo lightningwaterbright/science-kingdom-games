@@ -63,8 +63,28 @@ npm run typecheck    # all three apps
 ```
 
 Chronos and Materials both build to a **single self-contained `index.html`** (fonts and code inlined), so they can be hosted
-from any sub-path — GitHub Pages, a school intranet, or inside an Android webview. The Pages workflow assembles
-`dist/index.html` (the landing page), `dist/kingdom/` and `dist/materials/`.
+from any sub-path — GitHub Pages, a school intranet, or inside an Android webview.
+
+### How the published site is laid out
+
+GitHub Pages publishes this repository from its **branch root**, so the live site is simply:
+
+```
+index.html            landing page
+kingdom/index.html    Chronos (built)
+materials/index.html  Materials Science (built)
+.nojekyll             serve everything as static files
+```
+
+The two game builds are committed so those URLs always exist; refresh them after changing either game:
+
+```sh
+npm run site     # builds both apps and copies them into kingdom/ and materials/
+```
+
+The deploy workflow does the same on every push to `main` and commits the result as
+`github-actions[bot]` (message: *Rebuild published site [skip ci]*), so the site cannot silently go stale. It also assembles
+a `dist/` artifact and uploads it, so switching the repository's Pages source to *GitHub Actions* keeps working unchanged.
 
 Each app remains independently buildable from its directory. See [`apps/valence/README.md`](apps/valence/README.md) for
 Android build instructions.
