@@ -367,6 +367,7 @@ class ChipAudio {
       | "save"
       | "level"
       | "text"
+      | "lowhp"
       | "boss",
   ) {
     if (!this.ctx) return;
@@ -407,6 +408,11 @@ class ChipAudio {
         break;
       case "level":
         [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => this.sfx(f, 0.14, "square", 0.07), i * 80));
+        break;
+      case "lowhp":
+        // a heartbeat you feel more than hear
+        this.sfx(72, 0.16, "sine", 0.12, 48);
+        setTimeout(() => this.sfx(64, 0.2, "sine", 0.09, 42), 190);
         break;
       case "boss":
         this.sfx(90, 0.6, "sawtooth", 0.18, 55);

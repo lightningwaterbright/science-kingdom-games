@@ -195,6 +195,12 @@ button {
 }
 
 /* ── title ─────────────────────────────────────────────────────────────── */
+.title-sound {
+  position: absolute;
+  right: 14px;
+  top: max(14px, env(safe-area-inset-top));
+  z-index: 4;
+}
 .title-screen {
   position: relative;
   flex: 1;
@@ -936,6 +942,7 @@ button {
 
 /* ── battle ────────────────────────────────────────────────────────────── */
 .battle {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1611,5 +1618,159 @@ button {
   }
   .ending-stats {
     gap: 12px;
+  }
+}
+
+/* ── polish pass: hints, low-HP state, focus, safe areas ───────────────── */
+
+.hud-floor {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 5px;
+  border: 2px solid #2f3a4d;
+  color: var(--cyan);
+  font-size: 7px;
+  letter-spacing: 0.1em;
+}
+.hud-badges {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: 8px;
+  flex-wrap: wrap;
+}
+.hud-badge {
+  font-family: var(--pixel);
+  font-size: 6px;
+  letter-spacing: 0.1em;
+  padding: 3px 5px;
+  border: 2px solid #2f3a4d;
+  color: #9fb0c9;
+  white-space: nowrap;
+}
+.hud-badge.good {
+  border-color: #2f7a5c;
+  color: #7ce3b0;
+}
+.hud-badge.bad {
+  border-color: #7a2f3c;
+  color: #ff9aa8;
+}
+
+/* the mercy meter once SPARE is open */
+.bar-insight.ready .bar-fill {
+  background: linear-gradient(90deg, #7fe4ff, #b9ffd9);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+.bar-insight.ready .bar-label {
+  color: #06222b;
+}
+
+/* a heart about to stop */
+.bar-player.low .bar-fill {
+  background: linear-gradient(90deg, #ff2d55, #ff7a4d);
+  animation: pulse 0.9s ease-in-out infinite;
+}
+.battle.low::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 90px rgba(255, 45, 85, 0.35);
+  animation: pulse 1.6s ease-in-out infinite;
+  z-index: 3;
+}
+
+/* the title's erase confirmation */
+.howto.confirm {
+  border-color: var(--red);
+  max-width: 460px;
+}
+.confirm-warn {
+  color: #ffb3c1;
+  font-size: 17px;
+}
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.confirm-actions .pixel-btn {
+  flex: 1 1 160px;
+}
+.confirm-hint {
+  margin-top: 8px;
+  font-family: var(--pixel);
+  font-size: 6px;
+  letter-spacing: 0.12em;
+  color: #5f6b83;
+}
+.pixel-btn.danger {
+  border-color: var(--red);
+  color: var(--red);
+}
+.pixel-btn.danger:hover {
+  background: var(--red);
+  color: #000;
+}
+
+/* keyboard users can see where they are */
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* taps should not double-zoom or select text */
+.touch-btn,
+.pmenu-item,
+.hud-btn,
+.pixel-btn,
+.codex-tab,
+.dlg-wrap {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* keep the pad and the HUD clear of notches and home bars */
+@supports (padding: max(0px)) {
+  .world-hud {
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  .map-dpad {
+    left: max(14px, env(safe-area-inset-left));
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .map-z {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(22px, env(safe-area-inset-bottom));
+  }
+  .battle {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .world-prompt {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle.low::after,
+  .bar-insight.ready .bar-fill,
+  .bar-player.low .bar-fill {
+    animation: none;
+  }
+  .shake {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .hud-badges {
+    display: none;
+  }
+  .hud-floor {
+    margin-right: 6px;
   }
 }
