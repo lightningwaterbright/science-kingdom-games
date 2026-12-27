@@ -6,6 +6,20 @@ Three science-learning games in one repository, two of which are now fused into 
 - **Valence** (`apps/valence`) is a chemistry adventure for web and Android, with chapter-based lessons, simulations, puzzles, and offline mobile support.
 - **Materials Science** (`apps/materials`) is a seven-sector game with missions, an interactive lab, exams, a formula reference, and badges.
 
+## Play online
+
+The browser games are published with GitHub Pages — nothing to install:
+
+| Game | Link |
+| --- | --- |
+| **Chronos — A Tale of Two Phases** (Undertale-style fusion RPG) | <https://lightningwaterbright.github.io/science-kingdom-games/kingdom/> |
+| **De Materiaalmeester: Protocol Chronos** (materials science) | <https://lightningwaterbright.github.io/science-kingdom-games/materials/> |
+| Landing page for all games | <https://lightningwaterbright.github.io/science-kingdom-games/> |
+
+Both published games are single self-contained HTML files, so they also work offline once loaded and on a phone (touch
+controls included). *Project Valence* is the one exception: it is a Next.js app with an optional PostgreSQL save API, so it
+runs locally — see [Run a game](#run-a-game).
+
 ## The fusion, in one paragraph
 
 The surface kingdom runs on chemistry; the orbital station Chronos runs on materials science. A reactor core undergoes a
