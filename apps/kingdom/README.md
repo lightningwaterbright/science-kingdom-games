@@ -36,9 +36,10 @@ src/
     art.tsx       every sprite, drawn as a character grid (no image files)
     audio.ts      chip tracker: pulse/triangle/sine voices, noise drums, lookahead scheduler
     songs.ts      the score — twelve cues as note strings (see "Music" below)
+    maps.ts       eleven room layouts, painted tile grids + collision queries
     save.ts       localStorage persistence
   components/
-    Title / Overworld / Battle / BulletBox / Dialogue / Menu / Codex
+    Title / Overworld / Battle / BulletBox / Dialogue / Menu / Codex / StationMap
   App.tsx         scene machine, progression, endings
 ```
 
@@ -71,5 +72,16 @@ npm run build      # single-file dist/index.html
 npm run typecheck
 ```
 
-Controls: arrows/WASD to walk and dodge, `Z`/`Enter` confirm, `X` cancel, `C` codex, `M` mute. Touch pads are provided for
-mobile.
+Controls: arrows/WASD to walk and dodge, `Z`/`Enter` confirm, `X` cancel, `C` codex, `Tab` station map, `M` mute. Touch
+pads are provided for mobile.
+
+## Maps
+
+The overworld is not a corridor. `maps.ts` paints each of the eleven floors into a 36×13 tile grid with a tiny builder
+(`rect`, `row`, `col`, `pattern`, `patch`), places the save point, monster, terminal and exit as tiles, and exports the
+collision queries the renderer walks against. `Overworld.tsx` renders only the non-floor tiles, scales the room to fill
+the viewport, follows the player with a clamped camera, and resolves movement per axis so you slide along walls instead
+of sticking to them.
+
+`StationMap.tsx` is the schematic overlay (`Tab`): the cable from the basement to the core, each floor's name, monster and
+outcome, plus the tally of spared, mended, formulas and clarity.

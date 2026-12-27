@@ -11,6 +11,7 @@ import { Dialogue, Heart } from "@/components/Dialogue";
 import { Overworld } from "@/components/Overworld";
 import { Battle, type BattleResult } from "@/components/Battle";
 import { Codex } from "@/components/Codex";
+import { StationMap } from "@/components/StationMap";
 
 type Screen = "title" | "intro" | "field" | "battle" | "gameover" | "ending";
 type EndingKey = keyof typeof ENDINGS;
@@ -22,6 +23,7 @@ export default function App() {
   const [queue, setQueue] = useState<{ key: string; lines: Line[] }[]>([]);
   const opening = queue[0]?.lines ?? null;
   const [codexOpen, setCodexOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const [endingKey, setEndingKey] = useState<EndingKey>("flawed");
   const unlocked = useRef(false);
 
@@ -82,6 +84,14 @@ export default function App() {
     }
     audio.startMusic(mood);
   }, [screen, enemy.id, room.id, endingKey, progress.muted]);
+
+  /* leaving the field closes the overlaid screens */
+  useEffect(() => {
+    if (screen !== "field") {
+      setMapOpen(false);
+      setCodexOpen(false);
+    }
+  }, [screen]);
 
   const patch = useCallback((fn: (p: Progress) => Progress) => setProgress((prev) => fn(prev)), []);
 
@@ -229,6 +239,7 @@ export default function App() {
           room={room}
           progress={progress}
           openingLines={opening}
+          paused={codexOpen || mapOpen}
           onOpeningDone={advanceQueue}
           onEngage={() => {
             markSeen(enemy.id);
@@ -237,6 +248,7 @@ export default function App() {
           onNextRoom={nextRoom}
           onSave={onSave}
           onOpenCodex={() => setCodexOpen(true)}
+          onOpenMap={() => setMapOpen((v) => !v)}
           onMute={() => patch((p) => ({ ...p, muted: !p.muted }))}
         />
       )}
@@ -329,6 +341,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {mapOpen && <StationMap progress={progress} onClose={() => setMapOpen(false)} />}
 
       {codexOpen && (
         <Codex
