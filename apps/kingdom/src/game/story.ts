@@ -18,10 +18,10 @@ export const INTRO: Line[] = [
   { s: "bram", t: "Bram. Hammer, crucible, no patience for jargon. Give me clean metal and I'll carry your gear up the cable.", e: "calm" },
   { s: "kira", t: "Here's the plan. Every misunderstanding in this station is a monster. You can MEND it — break it, fix the symptom — or you can SPARE it: teach it, and keep the knowledge.", e: "think" },
   { s: "bram", t: "Mendin' is faster. Sparin' is better. Your call, every single time.", e: "grim" },
-  { s: "narrator", t: "Arrow keys or WASD to move · Z / Enter to confirm · X / Backspace to cancel. On a phone: tap the buttons." },
+  { s: "narrator", t: "Arrow keys or WASD to move · Z / Enter to confirm · X / Backspace to cancel · TAB for the station map. On a phone: tap the pad." },
 ];
 
-export const CONTROLS_HINT = "↑↓←→ move · Z confirm · X back · C codex";
+export const CONTROLS_HINT = "↑↓←→ move · Z confirm · X back · C codex · TAB map";
 
 export const ROOMS: Room[] = [
   {

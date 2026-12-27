@@ -91,10 +91,33 @@ Android build instructions.
 
 ## Playing Chronos on a phone
 
-- Walk with the on-screen `◀ Z ▶` pad; tap dialogue to advance.
+- Rooms are top-down maps now: walk with the on-screen `▲◀▼▶` pad (or arrows/WASD) and tap `Z` to use things.
+- `Tab` (or the **MAP** button) opens the station schematic — every floor, what was spared or mended, and where you are.
 - In battle, drag the red heart (or use arrow keys) to dodge; tap the verb buttons to act.
 - `Z` / `Enter` confirms, `X` cancels, `C` opens the codex, `M` mutes the chiptune.
 - Progress saves to `localStorage` after every room, and the codex keeps every formula and explanation you have earned.
+
+## The maps
+
+Chronos is walked, not scrolled. Each of the eleven floors is a painted tile grid (`apps/kingdom/src/game/maps.ts`) —
+walls, benches, pipes, crystals and terminals laid out with a small painter, then walked in two dimensions with a
+following camera and real collision. Every room has its own shape:
+
+| Floor | What the room is |
+| --- | --- |
+| Basement | benches knocked into rows, a leaking pipe, the terminal your supervisor labelled |
+| The Cable | the winch housing at the foot of the elevator, bonfire circle, four pillars |
+| S1 Test Hall | two ranks of stopped tensile machines with an aisle between them |
+| S2 Bonding / Crystal Vault | vessels on a hex field; then a literal lattice of crystal columns |
+| S3 Thermal | offset busbar walls — you have to zig-zag to reach the far side |
+| S4 Corrosion | a bilge of pipes and standing water |
+| S5 Polymers | hanging chains you slip between |
+| S6 Choir | a ring of tuned pillars around a carpeted stage |
+| S7 Breach | rubble, cracked deck, broken ledges |
+| Core | the only clean room on the station: symmetric, lit, and waiting |
+
+`Tab` opens the **station map**: the cable schematic from the university basement at the bottom to the core at the top,
+with each floor's state (spared, mended, here, sealed) and your running tally.
 
 ## Music
 
