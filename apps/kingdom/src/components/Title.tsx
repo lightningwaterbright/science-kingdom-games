@@ -1,10 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PixelSprite } from "@/game/art";
 import { audio } from "@/game/audio";
 import { PixelMenu } from "./Menu";
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   TITLE — the run summary lives here, and erasing a run has to be deliberate.
+   Starting over used to be a single keypress; now it costs a sentence about
+   exactly what you are about to lose.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+export interface SaveSummary {
+  floor: number;
+  total: number;
+  spared: number;
+  mended: number;
+  formulas: number;
+  lost: number;
+  finished: boolean;
+}
+
 interface TitleProps {
-  hasSave: boolean;
+  save: SaveSummary | null;
+  muted: boolean;
+  onMute: () => void;
   onNew: () => void;
   onContinue: () => void;
 }
@@ -16,16 +34,40 @@ const HOW = [
   "MERCY — once UNDERSTANDING is full, you can SPARE it. A spared monster hands over the formula it was guarding, and joins the station crew.",
   "The mended give you nothing but silence. The spared give you the science.",
   "",
-  "KEYS — arrows / WASD walk · Z or Enter confirm · X back · C codex · M mute",
+  "KEYS — arrows / WASD walk · Z or Enter confirm · X back · C codex · TAB station map · M mute",
   "IN BATTLE — the red heart is you. Drag it, or steer it with the arrows.",
 ];
 
-export function Title({ hasSave, onNew, onContinue }: TitleProps) {
+export function Title({ save, muted, onMute, onNew, onContinue }: TitleProps) {
   const [how, setHow] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  useEffect(() => {
+    if (!confirming) return;
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (k === "escape" || k === "x" || k === "backspace" || k === "n") {
+        e.preventDefault();
+        audio.play("cancel");
+        setConfirming(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirming]);
+
+  const continueHint = save
+    ? save.finished
+      ? "the station is settled"
+      : `floor ${save.floor}/${save.total} · ${save.spared} spared · ${save.formulas} formulas`
+    : "";
 
   return (
     <div className="title-screen">
       <div className="title-stars" />
+      <button className="hud-btn title-sound" onClick={onMute} title="Mute (M)" aria-label={muted ? "unmute" : "mute"}>
+        {muted ? "🔇" : "🔊"} SOUND
+      </button>
       <div className="title-halo" />
       <div className="title-mark">
         <PixelSprite sprite="aris" scale={4} />
@@ -41,18 +83,25 @@ export function Title({ hasSave, onNew, onContinue }: TitleProps) {
 
       <div className="title-menu">
         <PixelMenu
-          active={!how}
+          active={!how && !confirming}
           items={[
-            ...(hasSave ? [{ label: "CONTINUE", hint: "the slate remembers" }] : []),
-            { label: hasSave ? "NEW GAME" : "BEGIN", hint: hasSave ? "erase the slate" : "wake up in the basement" },
+            ...(save ? [{ label: save.finished ? "SEE THE ENDING" : "CONTINUE", hint: continueHint }] : []),
+            { label: save ? "NEW GAME" : "BEGIN", hint: save ? "erase the slate" : "wake up in the basement" },
             { label: "HOW TO PLAY", hint: "verbs, keys, mercy" },
           ]}
           onSelect={(i) => {
             audio.play("confirm");
-            const base = hasSave ? 1 : 0;
-            if (i === 0 && hasSave) onContinue();
-            else if (i === base) onNew();
-            else setHow(true);
+            if (save && save.finished) {
+              if (i === 0) onContinue();
+              else if (i === 1) setConfirming(true);
+              else setHow(true);
+              return;
+            }
+            if (i === 0 && save) onContinue();
+            else if (i === (save ? 1 : 0)) {
+              if (save) setConfirming(true);
+              else onNew();
+            } else setHow(true);
           }}
         />
       </div>
@@ -65,7 +114,7 @@ export function Title({ hasSave, onNew, onContinue }: TitleProps) {
 
       {how && (
         <div className="howto-backdrop" onClick={() => setHow(false)} role="presentation">
-          <div className="howto" onClick={(e) => e.stopPropagation()} role="dialog">
+          <div className="howto" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="how to play">
             <h2>HOW TO PLAY</h2>
             {HOW.map((line, i) =>
               line === "" ? (
@@ -81,6 +130,46 @@ export function Title({ hasSave, onNew, onContinue }: TitleProps) {
             <button className="pixel-btn" onClick={() => setHow(false)}>
               GOT IT
             </button>
+          </div>
+        </div>
+      )}
+
+      {confirming && save && (
+        <div className="howto-backdrop" onClick={() => setConfirming(false)} role="presentation">
+          <div className="howto confirm" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="erase the slate">
+            <h2>ERASE THE SLATE?</h2>
+            <p>
+              This throws away a real run: floor {save.floor}/{save.total}, {save.spared} spared, {save.mended} mended,{" "}
+              {save.formulas} formulas, and {save.lost} lesson{save.lost === 1 ? "" : "s"} learned.
+            </p>
+            {save.spared > 0 && (
+              <p className="confirm-warn">
+                The monsters you taught will not remember being taught. That is the only thing in the station that cannot be
+                recovered.
+              </p>
+            )}
+            <div className="confirm-actions">
+              <button
+                className="pixel-btn"
+                onClick={() => {
+                  audio.play("cancel");
+                  setConfirming(false);
+                }}
+              >
+                KEEP MY RUN
+              </button>
+              <button
+                className="pixel-btn danger"
+                onClick={() => {
+                  audio.play("confirm");
+                  setConfirming(false);
+                  onNew();
+                }}
+              >
+                ERASE AND BEGIN
+              </button>
+            </div>
+            <p className="confirm-hint">Esc / X to go back</p>
           </div>
         </div>
       )}

@@ -35,6 +35,10 @@ jobs:
           npm --prefix apps/materials ci
           npm --prefix apps/kingdom ci
 
+      # content and level invariants: reachable exits, valid questions, cues that play
+      - name: Verify Chronos data
+        run: npm --prefix apps/kingdom run verify
+
       - name: Build Materials Science
         run: npm --prefix apps/materials run build
 

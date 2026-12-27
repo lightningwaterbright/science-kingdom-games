@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify": "esbuild scripts/verify.ts --bundle --platform=node --format=esm --outfile=scripts/.verify.mjs --packages=external --log-level=warning && node scripts/.verify.mjs",
+    "e2e": "esbuild scripts/e2e.tsx --bundle --platform=node --format=esm --jsx=automatic --alias:@=./src --outfile=scripts/.e2e.mjs --packages=external --log-level=warning && node scripts/.e2e.mjs"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.2.5",
@@ -20,6 +22,7 @@
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.1",
+    "jsdom": "^27.4.0",
     "typescript": "5.9.3",
     "vite": "^7.3.8",
     "vite-plugin-singlefile": "2.3.0"

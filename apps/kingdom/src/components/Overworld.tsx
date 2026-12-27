@@ -37,6 +37,9 @@ type Near = "save" | "enemy" | "door" | "terminal" | null;
 
 interface OverworldProps {
   room: Room;
+  /** 1-based index of this floor, for the HUD */
+  floor: number;
+  floors: number;
   progress: Progress;
   openingLines: Line[] | null;
   paused: boolean;
@@ -51,6 +54,8 @@ interface OverworldProps {
 
 export function Overworld({
   room,
+  floor,
+  floors,
   progress,
   openingLines,
   paused,
@@ -231,7 +236,6 @@ export function Overworld({
         e.preventDefault();
         onOpenMap();
       }
-      if (k === "m") onMute();
     };
     const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
     const blur = () => keys.current.clear();
@@ -243,7 +247,7 @@ export function Overworld({
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
     };
-  }, [onMute, onOpenCodex, onOpenMap]);
+  }, [onOpenCodex, onOpenMap]);
 
   const interact = () => {
     if (talk || paused) return;
@@ -315,7 +319,12 @@ export function Overworld({
     <div className="world" style={{ ["--room-hue" as string]: room.hue } as CSSProperties}>
       <header className="world-hud">
         <div className="hud-left">
-          <span className="hud-area">{room.area}</span>
+          <span className="hud-area">
+            <span className="hud-floor">
+              FLOOR {floor}/{floors}
+            </span>
+            {room.area}
+          </span>
           <span className="hud-sub">{room.card[1]}</span>
         </div>
         <div className="hud-stats">

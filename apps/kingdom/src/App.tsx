@@ -6,7 +6,7 @@ import { ENDINGS, INTRO, ROOMS } from "@/game/story";
 import { clearProgress, freshProgress, loadProgress, persistProgress } from "@/game/save";
 import { audio, type Mood } from "@/game/audio";
 import { PixelSprite } from "@/game/art";
-import { Title } from "@/components/Title";
+import { Title, type SaveSummary } from "@/components/Title";
 import { Dialogue, Heart } from "@/components/Dialogue";
 import { Overworld } from "@/components/Overworld";
 import { Battle, type BattleResult } from "@/components/Battle";
@@ -29,6 +29,29 @@ export default function App() {
 
   const room = ROOMS[Math.min(progress.room, ROOMS.length - 1)];
   const enemy = ENEMIES[room.enemyId];
+
+  /* what the title screen is allowed to promise */
+  const saveSummary = useMemo<SaveSummary | null>(() => {
+    const started =
+      progress.seen.length > 0 ||
+      progress.room > 0 ||
+      progress.spared.length > 0 ||
+      progress.mended.length > 0 ||
+      progress.formulas.length > 0 ||
+      progress.learned.length > 0 ||
+      progress.clarity > 0 ||
+      progress.finished !== "none";
+    if (!started) return null;
+    return {
+      floor: Math.min(progress.room + 1, ROOMS.length),
+      total: ROOMS.length,
+      spared: progress.spared.length,
+      mended: progress.mended.length,
+      formulas: progress.formulas.length,
+      lost: progress.learned.length,
+      finished: progress.finished !== "none",
+    };
+  }, [progress]);
 
   useEffect(() => {
     persistProgress(progress);
@@ -58,8 +81,13 @@ export default function App() {
     const roomMood: Record<string, Mood> = {
       basement: "basement",
       anchor: "cable",
+      s1: "testFloor",
       s2a: "crystal",
       s2b: "crystal",
+      s3: "thermal",
+      s4: "corrosion",
+      s5: "polymer",
+      s6: "choir",
       s7: "corrosion",
     };
     const mood: Mood =
@@ -84,6 +112,20 @@ export default function App() {
     }
     audio.startMusic(mood);
   }, [screen, enemy.id, room.id, endingKey, progress.muted]);
+
+  /* M mutes from anywhere — title, battle, ending, even with a panel open */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        setProgress((p) => ({ ...p, muted: !p.muted }));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   /* leaving the field closes the overlaid screens */
   useEffect(() => {
@@ -111,7 +153,8 @@ export default function App() {
 
   const startFresh = () => {
     clearProgress();
-    setProgress(freshProgress());
+    // a new run is a new slate, not a new pair of ears
+    setProgress((p) => ({ ...freshProgress(), muted: p.muted, volume: p.volume }));
     setQueue([]);
     setScreen("intro");
   };
@@ -213,7 +256,9 @@ export default function App() {
 
       {screen === "title" && (
         <Title
-          hasSave={progress.seen.length > 0 || progress.clarity > 0 || progress.formulas.length > 0}
+          save={saveSummary}
+          muted={progress.muted}
+          onMute={() => patch((p) => ({ ...p, muted: !p.muted }))}
           onNew={startFresh}
           onContinue={continueRun}
         />
@@ -237,6 +282,8 @@ export default function App() {
       {screen === "field" && (
         <Overworld
           room={room}
+          floor={Math.min(progress.room + 1, ROOMS.length)}
+          floors={ROOMS.length}
           progress={progress}
           openingLines={opening}
           paused={codexOpen || mapOpen}

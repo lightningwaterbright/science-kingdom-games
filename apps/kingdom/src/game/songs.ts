@@ -24,6 +24,10 @@ export type Mood =
   | "hub"
   | "crystal"
   | "corrosion"
+  | "testFloor"
+  | "thermal"
+  | "polymer"
+  | "choir"
   | "battle"
   | "boss1"
   | "boss2"
@@ -218,6 +222,72 @@ export const SONGS: Record<Mood, Song> = {
       { gain: 0.11, steps: "k . . h | s . h . | k . . h | s h h h" },
     ],
   }),
+
+
+  /* ── S1: a hall of stopped test machines, still ticking ────────────────── */
+  testFloor: {
+    bpm: 100,
+    tracks: [
+      {
+        wave: "pulse12",
+        gain: 0.16,
+        steps: [
+          "A1 . A1 . | A1 . A1 . | A1 . A1 . | A1 . A1 .",
+          "A1 . A1 . | A1 . A1 . | A1 . A1 . | A1 . A1 .",
+          "F1 . F1 . | F1 . F1 . | F1 . F1 . | F1 . F1 .",
+          "G1 . G1 . | G1 . G1 . | G1 . G1 . | G1 . G1 .",
+        ].join(" "),
+      },
+      {
+        // the press, counting itself
+        wave: "pulse12",
+        gain: 0.055,
+        steps: "A4 . E4 . | A4 . E4 . | A4 . E4 . | A4 . E4 .",
+      },
+      { wave: "pulse25", gain: 0.1, steps: "A4 - - - | C5 - - - | B4 - - - | A4 - - -" },
+      { wave: "noise", gain: 0.1, steps: "k . h . | k . h . | k . h . | k . h h" },
+    ],
+  },
+
+  /* ── S3: thermal and electrical — heat leaving, slowly ─────────────────── */
+  thermal: {
+    bpm: 92,
+    tracks: [
+      { wave: "triangle", gain: 0.18, steps: "A2 - - - - - - - | - - - - - - - - | F2 - - - - - - - | - - - - - - - -" },
+      { wave: "sine", gain: 0.085, steps: "A4 - - - - - - - | - - - - - - - - | C5 - - - - - - - | - - - - - - - -" },
+      {
+        // a shimmer that is almost a hiss
+        wave: "pulse50",
+        gain: 0.04,
+        detune: 6,
+        steps: "E5 . . . | . . . . | A5 . . . | . . . .",
+      },
+      { wave: "pulse25", gain: 0.075, steps: "A4 - - - | G4 - - - | F4 - - - | E4 - - -" },
+    ],
+  },
+
+  /* ── S5: polymer gallery — chains, bounce, and a bit of swing ──────────── */
+  polymer: {
+    bpm: 118,
+    swing: 0.1,
+    tracks: [
+      { wave: "pulse25", gain: 0.15, steps: "A2 . E2 . | A2 . C3 . | F2 . C3 . | G2 . D3 ." },
+      { wave: "pulse12", gain: 0.055, steps: "A4 C5 E5 C5 | A4 C5 E5 C5" },
+      { wave: "pulse50", gain: 0.09, steps: "A4 - - C5 | - - B4 - | A4 - - E5 | - - D5 -" },
+      { wave: "noise", gain: 0.095, steps: "k . h . | s . h . | k . h . | s h h ." },
+    ],
+  },
+
+  /* ── S6: the resonance choir — a chord nobody stopped holding ──────────── */
+  choir: {
+    bpm: 76,
+    tracks: [
+      { wave: "triangle", gain: 0.17, steps: "A1 - - - - - - - | - - - - - - - - | F1 - - - - - - - | - - - - - - - -" },
+      { wave: "sine", gain: 0.08, steps: "A4 - - - - - - - | - - - - - - - - | C5 - - - - - - - | - - - - - - - -" },
+      { wave: "sine", gain: 0.06, detune: -4, steps: "E4 - - - - - - - | - - - - - - - - | A4 - - - - - - - | - - - - - - - -" },
+      { wave: "pulse50", gain: 0.035, steps: ". . . . | . . . E5 | . . . . | . . . C5" },
+    ],
+  },
 
   /* ── battles: driving, with a tension layer that fades in as HP drops ─── */
   battle: {

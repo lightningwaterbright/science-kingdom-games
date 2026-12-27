@@ -94,7 +94,8 @@ Android build instructions.
 - Rooms are top-down maps now: walk with the on-screen `▲◀▼▶` pad (or arrows/WASD) and tap `Z` to use things.
 - `Tab` (or the **MAP** button) opens the station schematic — every floor, what was spared or mended, and where you are.
 - In battle, drag the red heart (or use arrow keys) to dodge; tap the verb buttons to act.
-- `Z` / `Enter` confirms, `X` cancels, `C` opens the codex, `M` mutes the chiptune.
+- `Z` / `Enter` confirms, `X` cancels, `C` opens the codex, `TAB` the station map, `M` mutes the chiptune from any screen.
+- Starting a new game asks first and tells you exactly which run it would erase.
 - Progress saves to `localStorage` after every room, and the codex keeps every formula and explanation you have earned.
 
 ## The maps
@@ -121,7 +122,7 @@ with each floor's state (spared, mended, here, sealed) and your running tally.
 
 ## Music
 
-Chronos has an original chiptune score — twelve cues, written as note data in
+Chronos has an original chiptune score — sixteen cues, written as note data in
 [`apps/kingdom/src/game/songs.ts`](apps/kingdom/src/game/songs.ts) and synthesised at runtime by the tracker in
 [`audio.ts`](apps/kingdom/src/game/audio.ts). No audio files, no samples, and nothing borrowed: the whole soundtrack adds
 about 10 kB to the single-file build.
@@ -132,13 +133,46 @@ Every cue transforms one three-note motif (1 – ♭6 – 5), so the endings res
 | --- | --- | --- |
 | *Cold Bench* | basement | 3/4, sparse — alone in a ruined lab |
 | *The Cable Sings* | elevator anchor | rising ostinato, 6/8 feel |
-| *Sector* themes | 1–7 | one hub theme re-instrumented: glassy and high in the crystal vault, detuned and slow in the corrosion bilge |
+| *Test Floor* | Sector 1 | a press counting itself: 16th-note ticks over a low pedal |
+| *Room Temperature* | Sector 3 | long tones and a detuned shimmer — heat leaving slowly, no percussion |
+| *Crystal Vault* | Sector 2 | the hub theme, glassy and an octave up |
+| *Chain Reaction* | Sector 5 | walking bass, plucked 16ths, real swing |
+| *The Choir* | Sector 6 | three voices holding a chord nobody stopped |
+| *Corrosion* | Sectors 4 and 7 | the hub theme detuned flat, in a bilge of pipes |
 | *Clarity* | battles | driving loop whose tension layer fades in as enemy coherence drops |
 | *298.15 K* | Aris, phase 1 | metronomic and cold, straight 4/4, no swing |
 | *Phase Break* | Aris, phase 2 | the same material in 7/8 at 150 BPM, detuned, as it loses the argument |
 | *Endings* | three variants | the motif resolved quiet, major, or unresolved |
 
-Music and effects share one master volume (codex → **VOL**, or `M` to mute), persisted with the save.
+Music and effects share one master volume (codex → **VOL**, the speaker button on the title, or `M` from any screen),
+stored separately from the run so starting over does not un-mute you.
+
+## Verifying
+
+```sh
+npm --prefix apps/kingdom run verify
+```
+
+One script, no framework, no browser. It checks the things that break silently:
+
+- **levels** — every floor is a well-formed grid, the save point, monster, terminal and exit are reachable from the
+  spawn, the core has no exit, monsters are not overwritten by props;
+- **score** — every cue has even bars, ties only hold notes, drums only live on the noise channel, notes stay inside
+  chip range — and then it drives the real engine through a stubbed audio graph to prove each cue schedules voices;
+- **content** — question ids unique, correct indices in range, options distinct, hints and explanations present, spare
+  and mend formulas exist in the formularium, MERCY reachable without perfect play.
+
+There is also a UI pass, which needs jsdom:
+
+```sh
+npm --prefix apps/kingdom run e2e
+```
+
+It boots the real app, seeds a save, and drives it like a player: the title refuses to erase a run without a sentence about
+what is lost, the HUD knows its floor, MERCY explains what is still missing instead of buzzing, a MEND answer really trades
+a question for clarity and understanding, and the station map opens and closes cleanly.
+
+The deploy workflow runs `verify` before every build, so the published site cannot regress on content.
 
 ## Content notes
 

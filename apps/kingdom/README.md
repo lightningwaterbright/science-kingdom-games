@@ -35,7 +35,7 @@ src/
     refdata.ts    30-formula formularium + periodic shelf
     art.tsx       every sprite, drawn as a character grid (no image files)
     audio.ts      chip tracker: pulse/triangle/sine voices, noise drums, lookahead scheduler
-    songs.ts      the score — twelve cues as note strings (see "Music" below)
+    songs.ts      the score — sixteen cues as note strings (see "Music" below)
     maps.ts       eleven room layouts, painted tile grids + collision queries
     save.ts       localStorage persistence
   components/
@@ -57,8 +57,9 @@ Original score, no assets. `songs.ts` holds each cue as token strings — one to
 `-` tie, `|` bar line, `k/s/h` kick/snare/hat) — and `audio.ts` turns them into voices through a lookahead scheduler with
 per-track looping, swing, fade transitions, and a `tension` layer driven by live battle state.
 
-The three-note motif (A–F–E in A minor) recurs across all twelve cues; Aris's fight starts metronomic in 4/4 (*298.15 K*)
-and breaks into 7/8 at 150 BPM once it starts losing (*Phase Break*). Volume lives in the codex and persists with the save.
+The three-note motif (A–F–E in A minor) recurs across all sixteen cues; Aris's fight starts metronomic in 4/4 (*298.15 K*)
+and breaks into 7/8 at 150 BPM once it starts losing (*Phase Break*). Volume lives in the codex (or `M`, or the title's
+speaker button) and is stored under `chronos-settings-v1`, so erasing a run keeps your ears set up the way you like them.
 
 Because everything is synthesised from note data, the game ships no audio files at all — nothing to license, nothing to
 download, and the single-file build stays self-contained.
@@ -70,10 +71,16 @@ npm install
 npm run dev        # http://localhost:4173
 npm run build      # single-file dist/index.html
 npm run typecheck
+npm run verify     # level, score and content invariants (also run by CI)
+npm run e2e        # jsdom: boots the app and drives it (needs jsdom)
 ```
 
-Controls: arrows/WASD to walk and dodge, `Z`/`Enter` confirm, `X` cancel, `C` codex, `Tab` station map, `M` mute. Touch
-pads are provided for mobile.
+Controls: arrows/WASD to walk and dodge, `Z`/`Enter` confirm, `X` cancel, `C` codex, `Tab` station map, `M` mute from any
+screen. Touch pads are provided for mobile.
+
+`npm run verify` is the safety net: it walks every room map with a BFS, parses every cue, cross-checks every monster's
+formula against the formularium, validates all 55 questions, and then plays each of the sixteen cues through a stubbed
+`AudioContext` to prove the engine schedules them. See the repo README for the full list.
 
 ## Maps
 

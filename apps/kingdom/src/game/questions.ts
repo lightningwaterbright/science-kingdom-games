@@ -339,7 +339,7 @@ export const QUESTIONS: Record<string, Question[]> = {
       "A copper busbar has ρ = 1.7×10⁻⁸ Ω·m, L = 2.0 m and A = 1.0×10⁻⁶ m². What is its resistance?",
       ["0.0034 Ω", "0.034 Ω", "0.34 Ω", "34 Ω"],
       1,
-      "R = ρL/A.",
+      "R = ρL/A. Divide by the cross-section and keep the exponents straight: 10⁻⁸ / 10⁻⁶ = 10⁻².",
       "R = 1.7×10⁻⁸ × 2.0 / 1.0×10⁻⁶ = 3.4×10⁻² Ω = 0.034 Ω.",
       "ρ = 1.7×10⁻⁸ Ω·m,  L = 2.0 m,  A = 1.0×10⁻⁶ m²",
     ),

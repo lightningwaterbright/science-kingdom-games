@@ -234,7 +234,7 @@ const s2a = build("s2a", {
   save: { x: 5, y: 10 },
   enemy: { x: 20, y: 6 },
   door: { x: 35, y: 6 },
-  terminal: { x: 6, y: 6 },
+  terminal: { x: 5, y: 9 },
   terminalLines: [
     { s: "system", t: "* MOLECULAR VIEWER — \"Tetrahedral: 109.5°. Everything else is an opinion.\"" },
     { s: "kira", t: "A molecule is its geometry. Get the shape wrong and the chemistry is somebody else's.", e: "think" },

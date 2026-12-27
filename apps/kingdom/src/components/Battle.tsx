@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ActOption, Enemy, Line, Progress, Question } from "@/game/types";
 import { ENEMIES } from "@/game/enemies";
 import { PixelSprite } from "@/game/art";
@@ -47,15 +47,36 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
   const [shake, setShake] = useState(false);
   const [actLock, setActLock] = useState<string[]>([]);
 
+  const hpPct = Math.max(0, (hp / maxHp) * 100);
+  const enemyPct = Math.max(0, (enemyHp / enemy.maxHp) * 100);
+  const insightPct = Math.min(100, (insight / enemy.mercyNeed) * 100);
+  const canSpare = insight >= enemy.mercyNeed;
+  const needMore = Math.max(0, Math.ceil(enemy.mercyNeed - insight));
+  /** what the verbs are actually worth, so MERCY can explain itself */
+  const perAnswer = Math.round(enemy.questions.reduce((sum, q) => sum + 10 + q.difficulty * 3, 0) / enemy.questions.length);
+  const bestAct = enemy.acts.reduce((best, a) => (a.mercy && !actLock.includes(a.id) ? Math.max(best, a.mercy) : best), 0);
+  const lowHp = hp > 0 && hp / maxHp <= 0.25;
+  const waveNo = (turn % enemy.waves.length) + 1;
+
   // the score leans on how badly the fight is going
   useEffect(() => {
     audio.setIntensity(1 - enemyHp / enemy.maxHp);
   }, [enemyHp, enemy.maxHp]);
 
-  const hpPct = Math.max(0, (hp / maxHp) * 100);
-  const enemyPct = Math.max(0, (enemyHp / enemy.maxHp) * 100);
-  const insightPct = Math.min(100, (insight / enemy.mercyNeed) * 100);
-  const canSpare = insight >= enemy.mercyNeed;
+  /* the music must not stay tense after the fight */
+  useEffect(() => () => audio.setIntensity(0), []);
+
+  /* the moment it starts to understand you */
+  const wasSpareable = useRef(false);
+  useEffect(() => {
+    if (canSpare && !wasSpareable.current) audio.play("level");
+    wasSpareable.current = canSpare;
+  }, [canSpare]);
+
+  /* a heartbeat at the start of each wave while you are nearly out */
+  useEffect(() => {
+    if (phase === "enemyTurn" && lowHp) audio.play("lowhp");
+  }, [phase, lowHp]);
 
   /* ── a single dialogue channel drives every narrative beat ─────────────── */
   const [talk, setTalk] = useState<{ lines: Line[]; next: () => void } | null>(() => ({
@@ -87,7 +108,7 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
       { label: "MEND", hint: "answer · repair by force" },
       { label: "ACT", hint: "diagnose · teach" },
       { label: "PACK", hint: `coffee ×${bag.coffee} · bandage ×${bag.bandage}` },
-      { label: "MERCY", hint: canSpare ? "SPARE ready" : `${Math.round(insightPct)}% understood`, disabled: !canSpare },
+      { label: "MERCY", hint: canSpare ? "SPARE ready" : `${Math.round(insightPct)}% understood` },
     ],
     [bag, canSpare, insightPct],
   );
@@ -160,7 +181,7 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
           { s: "system", t: `CORRECT. ${q.explain}` },
           ...(willPhase ? enemy.phase!.line : [{ s: "narrator", t: `${enemy.name} takes ${dmg} clarity damage.` } as Line]),
         ],
-        () => setPhase(willPhase ? "enemyTurn" : "enemyTurn"),
+        () => setPhase("enemyTurn"),
       );
       return;
     }
@@ -211,10 +232,7 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
               : "You wrap a sterilised bandage around your scraped soul. You recover 6 coherence.",
         },
       ],
-      () => {
-        if (insight >= enemy.mercyNeed) setPhase("enemyTurn");
-        else setPhase("enemyTurn");
-      },
+      () => setPhase("enemyTurn"),
     );
   };
 
@@ -253,7 +271,7 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
   const enemySpriteScale = enemyId === "aris" ? 7 : 8;
 
   return (
-    <div className={`battle ${shake ? "shake" : ""}`}>
+    <div className={`battle ${shake ? "shake" : ""} ${lowHp ? "low" : ""}`}>
       <div className="battle-stage">
         <div className="enemy-slot">
           <div className={`enemy-sprite ${enemyHit ? "hit" : ""}`}>
@@ -266,6 +284,17 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
           <div className="hud-nameplate">
             <span className="hud-name">{enemy.name}</span>
             <span className="hud-role">{enemy.role}</span>
+            <span className="hud-badges">
+              <span className="hud-badge">
+                WAVE {waveNo}/{enemy.waves.length}
+              </span>
+              {weaken !== 0 && (
+                <span className={`hud-badge ${weaken < 0 ? "bad" : "good"}`}>
+                  ATTACKS {weaken > 0 ? "−" : "+"}
+                  {Math.abs(Math.round(weaken))}%
+                </span>
+              )}
+            </span>
           </div>
           <div className="bar bar-hp">
             <div className="bar-fill" style={{ width: `${enemyPct}%` }} />
@@ -347,10 +376,18 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
 
         {phase === "mercy" && (
           <div className="question-panel">
-            <div className="q-tag">MERCY</div>
+            <div className="q-tag">
+              MERCY · {canSpare ? "IT IS READY" : `${needMore} UNDERSTANDING TO GO`}
+            </div>
+            <div className={`bar bar-insight ${canSpare ? "ready" : ""}`}>
+              <div className="bar-fill" style={{ width: `${insightPct}%` }} />
+              <span className="bar-label">
+                {Math.round(insight)} / {enemy.mercyNeed}
+              </span>
+            </div>
             <PixelMenu
               items={[
-                { label: "SPARE", hint: "let it keep its formula", disabled: !canSpare },
+                { label: "SPARE", hint: canSpare ? "let it keep its formula" : "not yet", disabled: !canSpare },
                 { label: "← BACK" },
               ]}
               onSelect={(i) => {
@@ -358,7 +395,13 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
                 setPhase("menu");
               }}
             />
-            {!canSpare && <p className="q-foot">It does not understand you well enough yet. Teach it first — answer, scan, and diagnose.</p>}
+            {!canSpare && (
+              <p className="q-foot">
+                {bestAct > 0
+                  ? `It still does not understand you. A correct MEND answer is worth about ${perAnswer}; an ACT is worth up to ${bestAct}.`
+                  : `Every ACT is spent. Only MEND answers will reach it now — about ${perAnswer} each.`}
+              </p>
+            )}
           </div>
         )}
 
@@ -378,7 +421,7 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
           <div className="battle-bottom">
             <div className="player-hud">
               <span className="player-tag">YOU</span>
-              <div className="bar bar-player">
+              <div className={`bar bar-player ${lowHp ? "low" : ""}`}>
                 <div className="bar-fill" style={{ width: `${hpPct}%` }} />
                 <span className="bar-label">
                   <Heart size={9} /> {Math.max(0, Math.ceil(hp))} / {maxHp}
