@@ -1,5 +1,7 @@
 # CHRONOS — A Tale of Two Phases
 
+**▶ Play online:** <https://lightningwaterbright.github.io/science-kingdom-games/kingdom/>
+
 An Undertale-style science RPG that fuses the two original games in this repository:
 
 - **Project Valence** → the chemistry curriculum (measurement, matter, stoichiometry, bonding, thermochemistry, equilibrium).
