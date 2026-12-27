@@ -181,6 +181,37 @@ await step(`understanding rose (${insightAfter.trim()})`, /\d/.test(insightAfter
 
 console.log(`   (room ${room.id} · ${enemy.name} · mercyNeed ${enemy.mercyNeed})`);
 
+/* ── 4. a finished run: the ending names names, and the prologue is skippable ── */
+root.unmount();
+window.localStorage.clear();
+persistProgress({
+  ...freshProgress(),
+  room: 10,
+  finished: "teacher",
+  spared: ["slime", "vex"],
+  mended: ["golem"],
+  formulas: ["sigfig", "thermo"],
+  learned: ["slime-1"],
+  seen: ROOMS.map((r) => r.id),
+} as never);
+const root2 = createRoot(window.document.getElementById("root")!);
+root2.render(React.createElement(App));
+await sleep(300);
+await step("a finished run offers its ending", text().includes("SEE THE ENDING"));
+clickText("see the ending");
+await sleep(400);
+await step("the ending names who walked out with you", text().includes("WALKED OUT WITH YOU") && text().includes("Vex, reluctant chemist"));
+await step("the ending names what was left in pieces", text().includes("LEFT IN PIECES") && text().includes("MARTENS"));
+
+clickText("play again");
+await sleep(350);
+await step("PLAY AGAIN starts the prologue", text().includes("SKIP INTRO"));
+key("x");
+await sleep(300);
+await step("X skips the prologue straight into the basement", has(".map-viewport") && (window.document.querySelector(".hud-floor")?.textContent ?? "").includes("1/11"));
+const freshRun = JSON.parse(window.localStorage.getItem("chronos-two-phases-v1") ?? "{}");
+await step("the slate really was erased", Array.isArray(freshRun.spared) && freshRun.spared.length === 0 && freshRun.room === 0);
+
 console.log(`console errors: ${errors.length}`);
 if (errors.length) throw new Error(errors.join(" | "));
 console.log("POLISH OK");

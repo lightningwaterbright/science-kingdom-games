@@ -151,6 +151,27 @@ export default function App() {
     });
   }, [markSeen]);
 
+  /** leave the intro (or skip it): the room's own intro is queued if it is new */
+  const finishIntro = useCallback(() => {
+    markSeen("intro");
+    setQueue(progress.seen.includes(room.id) ? [] : [{ key: room.id, lines: room.intro }]);
+    setScreen("field");
+  }, [markSeen, progress.seen, room.id, room.intro]);
+
+  /* X skips the prologue, for anyone who has read it before */
+  useEffect(() => {
+    if (screen !== "intro") return;
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (k === "x" || k === "escape" || k === "backspace") {
+        e.preventDefault();
+        finishIntro();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [screen, finishIntro]);
+
   const startFresh = () => {
     clearProgress();
     // a new run is a new slate, not a new pair of ears
@@ -269,13 +290,10 @@ export default function App() {
           <div className="intro-sprite">
             <PixelSprite sprite="lattice" scale={5} />
           </div>
-          <Dialogue
-            lines={INTRO}
-            onDone={() => {
-              setQueue(progress.seen.includes(room.id) ? [] : [{ key: room.id, lines: room.intro }]);
-              setScreen("field");
-            }}
-          />
+          <Dialogue lines={INTRO} onDone={finishIntro} />
+          <button className="pixel-btn ghost intro-skip" onClick={finishIntro} title="Skip the prologue (X)">
+            SKIP INTRO →
+          </button>
         </div>
       )}
 
@@ -372,6 +390,20 @@ export default function App() {
               </span>
             </div>
           </div>
+          {progress.spared.length > 0 && (
+            <p className="ending-roster">
+              <span className="k">WALKED OUT WITH YOU</span>
+              <span className="v">
+                {progress.spared.map((id) => ENEMIES[id]?.spare.ally ?? ENEMIES[id]?.name ?? id).join(" · ")}
+              </span>
+            </p>
+          )}
+          {progress.mended.length > 0 && (
+            <p className="ending-roster broken">
+              <span className="k">LEFT IN PIECES</span>
+              <span className="v">{progress.mended.map((id) => ENEMIES[id]?.name ?? id).join(" · ")}</span>
+            </p>
+          )}
           {stats.spared < stats.total && (
             <p className="ending-tease">
               {stats.total - stats.spared} misunderstanding{stats.total - stats.spared === 1 ? "" : "s"} were broken instead of

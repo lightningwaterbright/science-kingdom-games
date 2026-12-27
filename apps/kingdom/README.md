@@ -75,8 +75,8 @@ npm run verify     # level, score and content invariants (also run by CI)
 npm run e2e        # jsdom: boots the app and drives it (needs jsdom)
 ```
 
-Controls: arrows/WASD to walk and dodge, `Z`/`Enter` confirm, `X` cancel, `C` codex, `Tab` station map, `M` mute from any
-screen. Touch pads are provided for mobile.
+Controls: arrows/WASD to walk and dodge, `Z`/`Enter` confirm, `X` cancel (or skip the prologue), `C` codex, `Tab` station
+map, `M` mute from any screen. Touch pads are provided for mobile.
 
 `npm run verify` is the safety net: it walks every room map with a BFS, parses every cue, cross-checks every monster's
 formula against the formularium, validates all 55 questions, and then plays each of the sixteen cues through a stubbed
