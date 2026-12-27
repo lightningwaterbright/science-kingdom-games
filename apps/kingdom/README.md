@@ -34,7 +34,8 @@ src/
     story.ts      intro, 11 rooms, three endings
     refdata.ts    30-formula formularium + periodic shelf
     art.tsx       every sprite, drawn as a character grid (no image files)
-    audio.ts      WebAudio chiptune: typewriter blips, hits, and area themes
+    audio.ts      chip tracker: pulse/triangle/sine voices, noise drums, lookahead scheduler
+    songs.ts      the score — twelve cues as note strings (see "Music" below)
     save.ts       localStorage persistence
   components/
     Title / Overworld / Battle / BulletBox / Dialogue / Menu / Codex
@@ -48,6 +49,18 @@ src/
 - **Sprite art** — monsters, portraits and the soul are SVG pixels generated from character grids, so the whole game is one
   inlined HTML file with no assets.
 - **Codex** — formularium (unlocked by sparing), periodic shelf, bestiary and a lesson log of every explanation earned.
+
+## Music
+
+Original score, no assets. `songs.ts` holds each cue as token strings — one token per 16th note (`A4`, `C#5`, `.` rest,
+`-` tie, `|` bar line, `k/s/h` kick/snare/hat) — and `audio.ts` turns them into voices through a lookahead scheduler with
+per-track looping, swing, fade transitions, and a `tension` layer driven by live battle state.
+
+The three-note motif (A–F–E in A minor) recurs across all twelve cues; Aris's fight starts metronomic in 4/4 (*298.15 K*)
+and breaks into 7/8 at 150 BPM once it starts losing (*Phase Break*). Volume lives in the codex and persists with the save.
+
+Because everything is synthesised from note data, the game ships no audio files at all — nothing to license, nothing to
+download, and the single-file build stays self-contained.
 
 ## Commands
 

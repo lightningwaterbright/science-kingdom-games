@@ -17,6 +17,7 @@ export function freshProgress(): Progress {
     seen: [],
     items: { coffee: 2, bandage: 2 },
     muted: false,
+    volume: 0.65,
     finished: "none",
     startedAt: Date.now(),
   };
