@@ -96,6 +96,27 @@ Android build instructions.
 - `Z` / `Enter` confirms, `X` cancels, `C` opens the codex, `M` mutes the chiptune.
 - Progress saves to `localStorage` after every room, and the codex keeps every formula and explanation you have earned.
 
+## Music
+
+Chronos has an original chiptune score — twelve cues, written as note data in
+[`apps/kingdom/src/game/songs.ts`](apps/kingdom/src/game/songs.ts) and synthesised at runtime by the tracker in
+[`audio.ts`](apps/kingdom/src/game/audio.ts). No audio files, no samples, and nothing borrowed: the whole soundtrack adds
+about 10 kB to the single-file build.
+
+Every cue transforms one three-note motif (1 – ♭6 – 5), so the endings resolve something the basement introduced:
+
+| Cue | Where | What it does |
+| --- | --- | --- |
+| *Cold Bench* | basement | 3/4, sparse — alone in a ruined lab |
+| *The Cable Sings* | elevator anchor | rising ostinato, 6/8 feel |
+| *Sector* themes | 1–7 | one hub theme re-instrumented: glassy and high in the crystal vault, detuned and slow in the corrosion bilge |
+| *Clarity* | battles | driving loop whose tension layer fades in as enemy coherence drops |
+| *298.15 K* | Aris, phase 1 | metronomic and cold, straight 4/4, no swing |
+| *Phase Break* | Aris, phase 2 | the same material in 7/8 at 150 BPM, detuned, as it loses the argument |
+| *Endings* | three variants | the motif resolved quiet, major, or unresolved |
+
+Music and effects share one master volume (codex → **VOL**, or `M` to mute), persisted with the save.
+
 ## Content notes
 
 All science content is checked by hand and each answer names the exam trap it guards:

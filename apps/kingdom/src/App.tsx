@@ -4,7 +4,7 @@ import { ENEMIES } from "@/game/enemies";
 import { ALL_QUESTIONS } from "@/game/questions";
 import { ENDINGS, INTRO, ROOMS } from "@/game/story";
 import { clearProgress, freshProgress, loadProgress, persistProgress } from "@/game/save";
-import { audio } from "@/game/audio";
+import { audio, type Mood } from "@/game/audio";
 import { PixelSprite } from "@/game/art";
 import { Title } from "@/components/Title";
 import { Dialogue, Heart } from "@/components/Dialogue";
@@ -31,17 +31,16 @@ export default function App() {
   useEffect(() => {
     persistProgress(progress);
     audio.setMuted(progress.muted);
+    audio.setVolume(progress.volume);
   }, [progress]);
 
   /* browsers require a gesture before audio exists */
   useEffect(() => {
-    const moodOf = (s: Screen) =>
-      s === "title" ? "title" : s === "battle" ? (enemy.id === "aris" ? "boss" : "battle") : s === "ending" || s === "gameover" ? "peace" : "field";
     const unlock = () => {
       audio.unlock();
       if (!unlocked.current) {
         unlocked.current = true;
-        audio.startMusic(moodOf(screen));
+        audio.resumeDesired();
       }
     };
     window.addEventListener("pointerdown", unlock);
@@ -50,16 +49,39 @@ export default function App() {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
     };
-  }, [enemy.id, screen]);
+  }, []);
 
+  /* every scene has its own cue; battles hand the mood to the Battle component */
   useEffect(() => {
+    const roomMood: Record<string, Mood> = {
+      basement: "basement",
+      anchor: "cable",
+      s2a: "crystal",
+      s2b: "crystal",
+      s7: "corrosion",
+    };
+    const mood: Mood =
+      screen === "title"
+        ? "title"
+        : screen === "gameover"
+          ? "endingFlawed"
+          : screen === "battle"
+            ? enemy.id === "aris"
+              ? "boss1"
+              : "battle"
+            : screen === "ending"
+              ? endingKey === "teacher"
+                ? "endingTrue"
+                : endingKey === "equilibrium"
+                  ? "endingQuiet"
+                  : "endingFlawed"
+              : roomMood[room.id] ?? "hub";
     if (progress.muted) {
       audio.stopMusic();
       return;
     }
-    const mood = screen === "title" ? "title" : screen === "battle" ? (enemy.id === "aris" ? "boss" : "battle") : screen === "ending" ? "peace" : "field";
     audio.startMusic(mood);
-  }, [screen, enemy.id, progress.muted]);
+  }, [screen, enemy.id, room.id, endingKey, progress.muted]);
 
   const patch = useCallback((fn: (p: Progress) => Progress) => setProgress((prev) => fn(prev)), []);
 
@@ -308,7 +330,13 @@ export default function App() {
         </div>
       )}
 
-      {codexOpen && <Codex progress={progress} onClose={() => setCodexOpen(false)} />}
+      {codexOpen && (
+        <Codex
+          progress={progress}
+          onClose={() => setCodexOpen(false)}
+          onVolume={(volume) => patch((p) => ({ ...p, volume }))}
+        />
+      )}
     </div>
   );
 }

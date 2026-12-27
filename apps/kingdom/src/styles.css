@@ -838,8 +838,22 @@ button {
   border-color: var(--cyan);
   color: var(--cyan);
 }
-.codex-close {
+.codex-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
+  font-family: var(--pixel);
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: #8f9cb3;
+}
+.codex-volume input {
+  width: 84px;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+.codex-close {
   font-size: 20px;
   color: #8f9cb3;
   padding: 0 6px;

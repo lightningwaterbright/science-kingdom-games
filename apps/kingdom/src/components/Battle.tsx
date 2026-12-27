@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ActOption, Enemy, Line, Progress, Question } from "@/game/types";
 import { ENEMIES } from "@/game/enemies";
 import { PixelSprite } from "@/game/art";
@@ -46,6 +46,11 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
   const [enemyHit, setEnemyHit] = useState(false);
   const [shake, setShake] = useState(false);
   const [actLock, setActLock] = useState<string[]>([]);
+
+  // the score leans on how badly the fight is going
+  useEffect(() => {
+    audio.setIntensity(1 - enemyHp / enemy.maxHp);
+  }, [enemyHp, enemy.maxHp]);
 
   const hpPct = Math.max(0, (hp / maxHp) * 100);
   const enemyPct = Math.max(0, (enemyHp / enemy.maxHp) * 100);
@@ -149,6 +154,7 @@ export function Battle({ enemyId, playerHp, maxHp, items, onFinish }: BattleProp
         );
         return;
       }
+      if (willPhase && enemy.id === "aris") audio.startMusic("boss2");
       say(
         [
           { s: "system", t: `CORRECT. ${q.explain}` },

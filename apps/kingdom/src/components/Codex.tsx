@@ -15,7 +15,13 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "lessons", label: "LESSONS" },
 ];
 
-export function Codex({ progress, onClose }: { progress: Progress; onClose: () => void }) {
+interface CodexProps {
+  progress: Progress;
+  onClose: () => void;
+  onVolume: (volume: number) => void;
+}
+
+export function Codex({ progress, onClose, onVolume }: CodexProps) {
   const [tab, setTab] = useState<Tab>("formulas");
   const [element, setElement] = useState<number | null>(null);
 
@@ -51,6 +57,17 @@ export function Codex({ progress, onClose }: { progress: Progress; onClose: () =
               </button>
             ))}
           </div>
+          <label className="codex-volume" title="Music and effects volume">
+            <span>VOL</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(progress.volume * 100)}
+              onChange={(e) => onVolume(Number(e.target.value) / 100)}
+              aria-label="volume"
+            />
+          </label>
           <button className="codex-close" onClick={onClose} aria-label="close codex">
             ✕
           </button>

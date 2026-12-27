@@ -123,6 +123,8 @@ export interface Progress {
   seen: string[];
   items: { coffee: number; bandage: number };
   muted: boolean;
+  /** 0–1 master volume for music and effects */
+  volume: number;
   finished: "none" | "equilibrium" | "teacher" | "flawed";
   startedAt: number;
 }
