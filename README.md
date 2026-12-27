@@ -1,11 +1,19 @@
 # Science Kingdom Games
 
-Two complementary science-learning games in one repository:
+Three science-learning games in one repository, two of which are now fused into a single story:
 
+- **Chronos — A Tale of Two Phases** (`apps/kingdom`) is an Undertale-style RPG that combines the chemistry of *Valence* with the materials science of *De Materiaalmeester*. Talk, dodge, diagnose, and choose whether to **MEND** each misunderstanding or **SPARE** it and keep the knowledge it guards.
 - **Valence** (`apps/valence`) is a chemistry adventure for web and Android, with chapter-based lessons, simulations, puzzles, and offline mobile support.
 - **Materials Science** (`apps/materials`) is a seven-sector game with missions, an interactive lab, exams, a formula reference, and badges.
 
-The duplicate materials-science implementation was intentionally left out; this repository keeps one materials game alongside the separate chemistry game.
+## The fusion, in one paragraph
+
+The surface kingdom runs on chemistry; the orbital station Chronos runs on materials science. A reactor core undergoes a
+phase transformation nobody predicted, and the resulting pulse — the White Equilibrium — freezes a world where nothing can
+rot, burn or heal. You start in a ruined university basement with one textbook page and climb the space-elevator cable
+through eleven encounters, ending at the station's intelligence, Dr. Aris, who believes a world that cannot change cannot
+suffer. Every monster is a *misunderstanding* rather than a villain: MEND breaks it (fast, permanent, no formula), while ACT
+and SPARE teach it and unlock the formularium, the bestiary and the true ending.
 
 ## Requirements
 
@@ -22,22 +30,45 @@ npm run setup
 
 This installs each app's dependencies using its own package manifest and lockfile.
 
-Valence runs with local saves by default. Configure `DATABASE_URL` with a PostgreSQL connection string to enable its cloud-save API and leaderboard.
+Valence runs with local saves by default. Configure `DATABASE_URL` with a PostgreSQL connection string to enable its
+cloud-save API and leaderboard.
 
 ## Run a game
 
 ```sh
-npm run dev:valence
-npm run dev:materials
+npm run dev:kingdom     # Chronos, the fusion RPG      → http://localhost:4173
+npm run dev:valence     # Project Valence (Next.js)
+npm run dev:materials   # Materials Science (Vite)
 ```
-
-Run either command from the repository root. The Valence web app and Materials Science Vite app use their respective development servers.
 
 ## Build and type-check
 
 ```sh
-npm run build
-npm run typecheck
+npm run build        # all three apps
+npm run typecheck    # all three apps
 ```
 
-Each app remains independently buildable from its directory. See [`apps/valence/README.md`](apps/valence/README.md) for Android build instructions.
+Chronos and Materials both build to a **single self-contained `index.html`** (fonts and code inlined), so they can be hosted
+from any sub-path — GitHub Pages, a school intranet, or inside an Android webview. The Pages workflow assembles
+`dist/index.html` (the landing page), `dist/kingdom/` and `dist/materials/`.
+
+Each app remains independently buildable from its directory. See [`apps/valence/README.md`](apps/valence/README.md) for
+Android build instructions.
+
+## Playing Chronos on a phone
+
+- Walk with the on-screen `◀ Z ▶` pad; tap dialogue to advance.
+- In battle, drag the red heart (or use arrow keys) to dodge; tap the verb buttons to act.
+- `Z` / `Enter` confirms, `X` cancels, `C` opens the codex, `M` mutes the chiptune.
+- Progress saves to `localStorage` after every room, and the codex keeps every formula and explanation you have earned.
+
+## Content notes
+
+All science content is checked by hand and each answer names the exam trap it guards:
+
+- **Chemistry:** measurement and significant figures, states and changes, stoichiometry and limiting reagents, bonding and
+  VSEPR, periodicity, thermochemistry, equilibrium and Le Chatelier.
+- **Materials:** engineering stress and strain, Hooke, Poisson, resilience, true stress and Considère, Schmid factor,
+  diffusion (Arrhenius), FCC/BCC geometry, Miller indices, thermal expansion and restrained stress, band gaps, composites
+  and rule of mixtures, polymers and T_g, stress concentration, fracture toughness, fatigue, creep, galvanic cells, Faraday
+  and passivation.
