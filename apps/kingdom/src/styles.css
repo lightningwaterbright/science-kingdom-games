@@ -1774,3 +1774,37 @@ input:focus-visible {
     margin-right: 6px;
   }
 }
+
+/* the prologue is skippable, and the ending remembers names */
+.intro-skip {
+  position: absolute;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 4;
+  font-size: 7px;
+  padding: 8px 10px;
+}
+.ending-roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: center;
+  max-width: 640px;
+  margin: 4px auto 0;
+  font-size: 16px;
+  color: #cfe0ff;
+  text-align: center;
+}
+.ending-roster .k {
+  font-family: var(--pixel);
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+.ending-roster.broken .k {
+  color: #ff8fa3;
+}
+.ending-roster.broken .v {
+  color: #7d8ba4;
+}

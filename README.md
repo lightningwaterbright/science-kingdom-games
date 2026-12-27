@@ -94,7 +94,8 @@ Android build instructions.
 - Rooms are top-down maps now: walk with the on-screen `▲◀▼▶` pad (or arrows/WASD) and tap `Z` to use things.
 - `Tab` (or the **MAP** button) opens the station schematic — every floor, what was spared or mended, and where you are.
 - In battle, drag the red heart (or use arrow keys) to dodge; tap the verb buttons to act.
-- `Z` / `Enter` confirms, `X` cancels, `C` opens the codex, `TAB` the station map, `M` mutes the chiptune from any screen.
+- `Z` / `Enter` confirms, `X` cancels (and skips the prologue), `C` opens the codex, `TAB` the station map, `M` mutes
+  the chiptune from any screen.
 - Starting a new game asks first and tells you exactly which run it would erase.
 - Progress saves to `localStorage` after every room, and the codex keeps every formula and explanation you have earned.
 
