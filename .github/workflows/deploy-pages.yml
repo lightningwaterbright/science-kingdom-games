@@ -41,12 +41,31 @@ jobs:
       - name: Build Chronos (Undertale-style fusion game)
         run: npm --prefix apps/kingdom run build
 
-      - name: Assemble site
+      # Pages publishes the branch root (legacy source: main /), so the committed
+      # builds under /kingdom/ and /materials/ are the live site. Keep them in sync
+      # with the code that was just merged.
+      - name: Refresh the committed site build
+        continue-on-error: true
+        run: |
+          node scripts/build-site.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kingdom materials index.html .nojekyll
+          if git diff --cached --quiet; then
+            echo "Committed site build is already current."
+          else
+            git commit -m "Rebuild published site [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      # The artifact path is used if the repository is switched to
+      # "GitHub Actions" as its Pages source; it mirrors the branch-root layout.
+      - name: Assemble Pages artifact
         run: |
           mkdir -p dist/materials dist/kingdom
           cp -R apps/materials/dist/. dist/materials/
           cp -R apps/kingdom/dist/. dist/kingdom/
-          cp docs/index.html dist/index.html
+          cp index.html dist/index.html
 
       # If the repository is still on the legacy "deploy from a branch" source, the
       # artifact below is never what gets served (the branch root wins, and the games
